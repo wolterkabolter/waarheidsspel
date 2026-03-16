@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waarheidsspel - Filosofische waarheidsopvattingen</title>
+  <meta name="description" content="Interactief browsergame over objectivisme, relativisme, scepticisme en pragmatisme voor leerlingen uit het vierde of vijfde middelbaar." />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: rgba(255,255,255,0.08);
+      --card-solid: #111827;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --wrong: #ef4444;
+      --border: rgba(255,255,255,0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .app {
+      width: 100%;
+      max-width: 880px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      overflow: hidden;
+    }
+    .header { padding: 28px 28px 12px; }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 3vw, 2.4rem);
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .content { padding: 20px 28px 32px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .progress-wrap { margin-bottom: 24px; }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+    .progress {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #818cf8);
+      transition: width 0.3s ease;
+    }
+    .question-card {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .question-title {
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+    .statement {
+      font-size: 1.18rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    button.option,
+    .action-btn {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      padding: 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    button.option:hover,
+    .action-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.25);
+    }
+    button.option:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+    .correct {
+      border-color: rgba(34,197,94,0.8) !important;
+      background: rgba(34,197,94,0.2) !important;
+    }
+    .wrong {
+      border-color: rgba(239,68,68,0.8) !important;
+      background: rgba(239,68,68,0.18) !important;
+    }
+    .feedback {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      line-height: 1.6;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.good { border-left: 5px solid var(--accent-2); }
+    .feedback.bad { border-left: 5px solid var(--wrong); }
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      background: linear-gradient(90deg, var(--accent), #818cf8);
+      color: white;
+      border: none;
+      display: none;
+      min-width: 140px;
+    }
+    .action-btn.secondary {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .action-btn.show { display: inline-block; }
+    .start-screen,
+    .end-screen {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      line-height: 1.7;
+    }
+    .start-screen ul {
+      color: var(--muted);
+      padding-left: 20px;
+    }
+    .center { text-align: center; }
+    .score-big {
+      font-size: 3rem;
+      font-weight: 800;
+      margin: 8px 0;
+      color: var(--accent);
+    }
+    .hidden { display: none; }
+    .input-wrap { margin-top: 18px; }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+    input[type="text"]::placeholder { color: #94a3b8; }
+    .note {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 10px;
+    }
+    @media (max-width: 700px) {
+      .options { grid-template-columns: 1fr; }
+      .content, .header { padding-left: 18px; padding-right: 18px; }
+      .question-card, .start-screen, .end-screen { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>Waarheidsspel</h1>
+      <p class="subtitle">Kies bij elke uitspraak welke filosofische waarheidsopvatting het best past: objectivisme, relativisme, scepticisme of pragmatisme.</p>
+    </div>
+    <div class="content">
+      <div id="startScreen" class="start-screen">
+        <p>Je krijgt <strong>10 uitspraken</strong>. Na elke keuze krijg je meteen feedback.</p>
+        <ul>
+          <li><strong>Objectivisme:</strong> waarheid bestaat onafhankelijk van meningen.</li>
+          <li><strong>Relativisme:</strong> waarheid hangt af van cultuur, perspectief of context.</li>
+          <li><strong>Scepticisme:</strong> we moeten twijfelen of echte kennis wel zeker mogelijk is.</li>
+          <li><strong>Pragmatisme:</strong> wat werkt in de praktijk, telt als waar of zinvol.</li>
+        </ul>
+        <div class="input-wrap">
+          <label for="nameInput">Naam van de leerling</label>
+          <input id="nameInput" type="text" placeholder="Typ hier je naam" maxlength="80" />
+          <div class="note">Op het einde kan het resultaat via e-mail worden doorgestuurd naar Wolter.</div>
+        </div>
+        <div class="actions">
+          <button id="startBtn" class="action-btn show">Start het spel</button>
+        </div>
+      </div>
+      <div id="gameScreen" class="hidden">
+        <div class="topbar">
+          <div class="badge" id="questionCounter">Vraag 1 van 10</div>
+          <div class="badge" id="scoreCounter">Score: 0/10</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>Voortgang</span>
+            <span id="progressText">0%</span>
+          </div>
+          <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+        <div class="question-card">
+          <div class="question-title">Uitspraak</div>
+          <p class="statement" id="statement"></p>
+          <div class="options" id="options"></div>
+          <div id="feedback" class="feedback"></div>
+          <div class="actions">
+            <button id="nextBtn" class="action-btn">Volgende vraag</button>
+          </div>
+        </div>
+      </div>
+      <div id="endScreen" class="end-screen hidden center">
+        <p>Je bent klaar.</p>
+        <div class="score-big" id="finalScore">0/10</div>
+        <p id="finalMessage"></p>
+        <p id="mailPreview" class="note"></p>
+        <div class="actions" style="justify-content:center; margin-top: 24px;">
+          <button id="mailBtn" class="action-btn show">Mail resultaat naar Wolter</button>
+          <button id="restartBtn" class="action-btn secondary show">Speel opnieuw</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const questions = [
+      {
+        statement: '“Ook als niemand het gelooft, blijft het waar dat water bij normale druk kookt rond 100°C.”',
+        answer: 'objectivisme',
+        explanation: 'Dit past bij objectivisme: waarheid hangt hier niet af van wat mensen denken, maar van de werkelijkheid zelf.'
+      },
+      {
+        statement: '“Wat in de ene cultuur als waar en juist geldt, kan in een andere cultuur anders zijn.”',
+        answer: 'relativisme',
+        explanation: 'Dit is relativisme: waarheid of geldigheid wordt gekoppeld aan cultuur, context of perspectief.'
+      },
+      {
+        statement: '“We kunnen nooit helemaal zeker weten of onze zintuigen ons niet misleiden.”',
+        answer: 'scepticisme',
+        explanation: 'Dit is scepticisme: de nadruk ligt op twijfel aan onze kennis en aan absolute zekerheid.'
+      },
+      {
+        statement: '“Een idee is waar als het bruikbaar is en goede resultaten oplevert in de praktijk.”',
+        answer: 'pragmatisme',
+        explanation: 'Dit hoort bij pragmatisme: het praktische effect van een idee bepaalt of het als waar of waardevol geldt.'
+      },
+      {
+        statement: '“De aarde draait rond de zon, ook al dachten veel mensen vroeger iets anders.”',
+        answer: 'objectivisme',
+        explanation: 'Objectivisme: de waarheid verandert niet doordat mensen zich vergissen of van mening verschillen.'
+      },
+      {
+        statement: '“Voor sommige mensen is een uitspraak waar, voor anderen niet; allebei kunnen gelijk hebben vanuit hun eigen standpunt.”',
+        answer: 'relativisme',
+        explanation: 'Dit is een typische relativistische gedachte: waarheid hangt af van het standpunt van de persoon of groep.'
+      },
+      {
+        statement: '“Misschien kunnen we nooit bewijzen dat er een buitenwereld bestaat buiten onze ervaring.”',
+        answer: 'scepticisme',
+        explanation: 'Dit sluit aan bij scepticisme, omdat het fundamentele twijfel uit over wat we echt kunnen weten.'
+      },
+      {
+        statement: '“Als een wetenschappelijke theorie steeds goed werkt en voorspellingen oplevert, dan mogen we ze als waar beschouwen.”',
+        answer: 'pragmatisme',
+        explanation: 'Pragmatisme kijkt sterk naar toepasbaarheid en succes in de praktijk.'
+      },
+      {
+        statement: '“Een wiskundige stelling blijft waar, ongeacht tijd, plaats of persoonlijke mening.”',
+        answer: 'objectivisme',
+        explanation: 'Dat is objectivistisch: de waarheid van de stelling staat los van meningen of omstandigheden.'
+      },
+      {
+        statement: '“Misschien moeten we voorzichtig blijven en niet te snel denken dat we de absolute waarheid bezitten.”',
+        answer: 'scepticisme',
+        explanation: 'Dit past bij scepticisme: het spoort aan tot twijfel, voorzichtigheid en kritisch denken.'
+      }
+    ];
+    const labels = {
+      objectivisme: 'Objectivisme',
+      relativisme: 'Relativisme',
+      scepticisme: 'Scepticisme',
+      pragmatisme: 'Pragmatisme'
+    };
+    let current = 0;
+    let score = 0;
+    let answered = false;
+    let playerName = '';
+    const startScreen = document.getElementById('startScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const endScreen = document.getElementById('endScreen');
+    const statementEl = document.getElementById('statement');
+    const optionsEl = document.getElementById('options');
+    const feedbackEl = document.getElementById('feedback');
+    const nextBtn = document.getElementById('nextBtn');
+    const questionCounter = document.getElementById('questionCounter');
+    const scoreCounter = document.getElementById('scoreCounter');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const finalScore = document.getElementById('finalScore');
+    const finalMessage = document.getElementById('finalMessage');
+    const nameInput = document.getElementById('nameInput');
+    const mailBtn = document.getElementById('mailBtn');
+    const mailPreview = document.getElementById('mailPreview');
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('restartBtn').addEventListener('click', restartGame);
+    nextBtn.addEventListener('click', nextQuestion);
+    mailBtn.addEventListener('click', sendMail);
+    function startGame() {
+      playerName = nameInput.value.trim();
+      if (!playerName) {
+        alert('Vul eerst een naam in.');
+        nameInput.focus();
+        return;
+      }
+      startScreen.classList.add('hidden');
+      endScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      renderQuestion();
+    }
+    function renderQuestion() {
+      const q = questions[current];
+      answered = false;
+      statementEl.textContent = q.statement;
+      optionsEl.innerHTML = '';
+      feedbackEl.className = 'feedback';
+      feedbackEl.innerHTML = '';
+      nextBtn.classList.remove('show');
+      questionCounter.textContent = `Vraag ${current + 1} van ${questions.length}`;
+      scoreCounter.textContent = `Score: ${score}/${questions.length}`;
+      const progress = Math.round((current / questions.length) * 100);
+      progressBar.style.width = progress + '%';
+      progressText.textContent = progress + '%';
+      Object.entries(labels).forEach(([key, label]) => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.textContent = label;
+        btn.addEventListener('click', () => chooseAnswer(key, btn));
+        optionsEl.appendChild(btn);
+      });
+    }
+    function chooseAnswer(choice, clickedButton) {
+      if (answered) return;
+      answered = true;
+      const q = questions[current];
+      const buttons = [...document.querySelectorAll('.option')];
+      buttons.forEach(btn => btn.disabled = true);
+      const correctBtn = buttons.find(btn => btn.textContent === labels[q.answer]);
+      if (correctBtn) correctBtn.classList.add('correct');
+      const isCorrect = choice === q.answer;
+      if (isCorrect) {
+        score++;
+        feedbackEl.classList.add('good');
+        feedbackEl.innerHTML = `<strong>Juist.</strong> ${q.explanation}`;
+      } else {
+        clickedButton.classList.add('wrong');
+        feedbackEl.classList.add('bad');
+        feedbackEl.innerHTML = `<strong>Niet juist.</strong> Jij koos <strong>${labels[choice]}</strong>. Het beste antwoord is <strong>${labels[q.answer]}</strong>.<br><br>${q.explanation}`;
+      }
+      scoreCounter.textContent = `Score: ${score}/${questions.length}`;
+      feedbackEl.classList.add('show');
+      nextBtn.textContent = current === questions.length - 1 ? 'Bekijk resultaat' : 'Volgende vraag';
+      nextBtn.classList.add('show');
+    }
+    function nextQuestion() {
+      current++;
+      if (current < questions.length) {
+        renderQuestion();
+      } else {
+        showEndScreen();
+      }
+    }
+    function showEndScreen() {
+      gameScreen.classList.add('hidden');
+      endScreen.classList.remove('hidden');
+      progressBar.style.width = '100%';
+      progressText.textContent = '100%';
+      finalScore.textContent = `${score}/${questions.length}`;
+      let message = '';
+      if (score === 10) {
+        message = 'Uitstekend. Je herkent de verschillende waarheidsopvattingen heel goed.';
+      } else if (score >= 8) {
+        message = 'Sterk werk. Je begrijpt de meeste verschillen tussen de opvattingen al goed.';
+      } else if (score >= 6) {
+        message = 'Mooie basis. Je bent goed op weg, maar sommige opvattingen liggen nog dicht bij elkaar.';
+      } else {
+        message = 'Geen probleem: dit is oefenstof. Speel opnieuw en let vooral op de verschillen tussen twijfel, context, objectieve feiten en praktische bruikbaarheid.';
+      }
+      finalMessage.textContent = `${playerName}, ${message}`;
+      mailPreview.textContent = 'Klik op de knop hieronder om een e-mailvenster te openen voor wolterhartog@kobos.be met jouw resultaat.';
+    }
+    function sendMail() {
+      const now = new Date();
+      const dateText = now.toLocaleString('nl-BE');
+      const subject = `Resultaat Waarheidsspel - ${playerName}`;
+      const body = [
+        'Hallo',
+        '',
+        'Hier is het resultaat van het Waarheidsspel.',
+        '',
+        `Naam leerling: ${playerName}`,
+        `Score: ${score}/${questions.length}`,
+        `Datum en tijd: ${dateText}`,
+        '',
+        'Met vriendelijke groeten'
+      ].join('\n');
+      window.location.href = `mailto:wolterhartog@kobos.be?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+    function restartGame() {
+      current = 0;
+      score = 0;
+      answered = false;
+      gameScreen.classList.add('hidden');
+      endScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+      progressBar.style.width = '0%';
+      progressText.textContent = '0%';
+    }
+  </script>
+</body>
+</html>
