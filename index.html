@@ -216,6 +216,21 @@
       font-size: 0.95rem;
       margin-top: 10px;
     }
+    .drive-preview {
+      margin-top: 22px;
+    }
+    .drive-preview-label {
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .drive-preview iframe {
+      width: 100%;
+      height: 480px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+    }
     @media (max-width: 700px) {
       .options { grid-template-columns: 1fr; }
       .content, .header { padding-left: 18px; padding-right: 18px; }
@@ -238,6 +253,10 @@
           <li><strong>Scepticisme:</strong> we moeten twijfelen of echte kennis wel zeker mogelijk is.</li>
           <li><strong>Pragmatisme:</strong> wat werkt in de praktijk, telt als waar of zinvol.</li>
         </ul>
+        <div class="drive-preview">
+          <span class="drive-preview-label">Lesmateriaal</span>
+          <iframe src="https://sites.google.com/u/1/d/1wBi8k6ZWlTME_4AXQ5r0pD6xKHyppldJ/preview" allowfullscreen></iframe>
+        </div>
         <div class="input-wrap">
           <label for="nameInput">Naam van de leerling</label>
           <input id="nameInput" type="text" placeholder="Typ hier je naam" maxlength="80" />
